@@ -108,10 +108,34 @@
 たとえば log<sub>2</sub> 8 ＝ 3 です。3章でやったように、
 <b>かけ算がたし算になる</b>のが対数のいちばん大事な性質です。</p>
 <p class="out">log<sub>2</sub>(a × b) ＝ log<sub>2</sub> a ＋ log<sub>2</sub> b</p>
+<h3>振動数と音程を図にすると</h3>
+<p>横軸は振動数の普通の目盛り、縦軸はドからの音程です。
+点は単純な整数比の音、曲線はその間の音もふくむ関係を表します。</p>
+<div class="scroll"><svg id="logGraph" viewBox="0 0 960 600" role="img"
+  aria-labelledby="logGraphTitle logGraphDesc">
+  <title id="logGraphTitle">振動数と音程の関係</title>
+  <desc id="logGraphDesc">264 Hzのドから528 Hzの高いドまで、整数比の音と平均律の音を対数曲線上に示した図。</desc>
+</svg></div>
+<p><span style="color:#178a4c">緑の輪</span>は<b>平均律</b>の音です。同じ曲線の上にあり、
+縦にはぴったり同じ間かく（右の目盛り）で並びます。
+<span style="color:#c0392b">赤い点</span>との違いは小さいので、下の図では、ずれだけを拡大します。</p>
+<div class="scroll"><svg id="devGraph" viewBox="0 0 960 450" role="img"
+  aria-labelledby="devGraphTitle devGraphDesc">
+  <title id="devGraphTitle">単純な比と平均律のずれ</title>
+  <desc id="devGraphDesc">単純な整数比の音を0として、平均律の音の高さの違いをセントとHzで示した図。</desc>
+</svg></div>
+<p>1<b>セント</b>は、平均律の半音の 100分の1 の長さです。
+ここでは比べやすいように、平均律のドも 264 Hz にしています。
+ド♯・ファ♯・シ♭は、この図に比べる相手の整数比がないので、下の図には入れていません。</p>
+<p>振動数が<b>同じだけ増える</b>とき、音程の上がり方はだんだん小さくなります。
+縦軸をオクターブ単位で表すと、曲線は
+<b>音程 ＝ log<sub>2</sub>（振動数 ÷ 264 Hz）</b>です。
+横軸は 0 Hz ではなく、基準の 264 Hz から始まります。</p>
 <p>では、3倍は何歩でしょう？ 2倍（1歩）と4倍（2歩）の間なので、1と2の間のはんぱな数になります。
 <label>好きな倍率を入れてみよう：
 <input type="number" id="logIn" value="3" min="0.001" step="any" style="width:7em;font:inherit"></label></p>
 <p class="out" id="logOut"></p>
+<p>続き：<a href="zeta.html">平均律のずれから、リーマン予想へ</a></p>
 
 <script>
 "use strict";
@@ -121,6 +145,8 @@ const INTERVALS = [
   [4, 3, "ファ", "完全4度"], [3, 2, "ソ", "完全5度"], [8, 5, "ラ♭", "短6度"], [5, 3, "ラ", "長6度"],
   [15, 8, "シ", "長7度"], [2, 1, "高いド", "オクターブ"]
 ].map(([p, q, note, name]) => ({p, q, r: p / q, note, name}));
+
+const EQ_NAMES = ["ド", "ド♯", "レ", "ミ♭", "ミ", "ファ", "ファ♯", "ソ", "ラ♭", "ラ", "シ♭", "シ", "ド"];
 
 const $ = id => document.getElementById(id);
 const cents = r => 1200 * Math.log2(r);
@@ -356,9 +382,8 @@ function fillScale() {
     row("振動数（Hz）", SCALE.map(s => Math.round(BASE * s[0]))) + row("となり（左）との比", steps);
 }
 function fillEqual() {
-  const names = ["ド", "ド♯", "レ", "ミ♭", "ミ", "ファ", "ファ♯", "ソ", "ラ♭", "ラ", "シ♭", "シ", "ド"];
   let html = "<tr><th>音</th><th>平均律の倍率</th><th>単純な比</th><th>平均律のずれ（セント、＋は高い）</th><th>聞きくらべ</th></tr>";
-  names.forEach((name, k) => {
+  EQ_NAMES.forEach((name, k) => {
     const r = 2 ** (k / 12), iv = INTERVALS.find(i => Math.abs(cents(i.r) - 100 * k) < 50);
     html += `<tr><td>${name}</td><td>${r.toFixed(4)}</td><td>${iv ? frac(iv.p, iv.q) : "—"}</td>` +
       `<td>${iv ? signed(100 * k - cents(iv.r)) : "—"}</td><td>` +
@@ -396,6 +421,82 @@ function drawFifths() {
 }
 
 /* ---- 5. logarithm ---- */
+function drawLogGraph() {
+  const svg = $("logGraph"), left = 150, right = 830, top = 60, bottom = 520;
+  const x = r => left + (right - left) * (r - 1);
+  const y = r => bottom - (bottom - top) * Math.log2(r);
+
+  label(svg, left, 25, "音程（ドから）", {"text-anchor": "start"});
+  INTERVALS.forEach(iv => {
+    line(svg, left, y(iv.r), right, y(iv.r), "#dde3ee");
+    label(svg, left - 12, y(iv.r) + 5, `${iv.note}（${iv.name}）`, {"text-anchor": "end"});
+  });
+  line(svg, left, top, left, bottom, "#333", 2);
+  line(svg, left, bottom, right, bottom, "#333", 2);
+  [1, 1.25, 1.5, 1.75, 2].forEach(r => {
+    line(svg, x(r), bottom, x(r), bottom + 7, "#333");
+    label(svg, x(r), bottom + 26, `${BASE * r}`);
+  });
+  label(svg, (left + right) / 2, 585, "振動数（Hz）");
+
+  let d = "";
+  for (let i = 0; i <= 200; i++) {
+    const r = 1 + i / 200;
+    d += `${i ? "L" : "M"}${x(r).toFixed(2)},${y(r).toFixed(2)}`;
+  }
+  el(svg, "path", {d, fill: "none", stroke: "#4a7bd0", "stroke-width": 3});
+  INTERVALS.forEach(iv => {
+    el(svg, "circle", {cx: x(iv.r), cy: y(iv.r), r: 5, fill: "#c0392b"});
+    const end = iv.r === 2;
+    label(svg, x(iv.r) + (end ? -10 : 10), y(iv.r) - 15, `${iv.p}/${iv.q}`,
+      {"text-anchor": end ? "end" : "start", fill: "#a32d22",
+       stroke: "#fff", "stroke-width": 3, "paint-order": "stroke"});
+  });
+
+  label(svg, right + 12, 30, "平均律（12等分）", {fill: "#178a4c"});
+  EQ_NAMES.forEach((name, k) => {
+    const r = 2 ** (k / 12);
+    line(svg, right, y(r), right + 8, y(r), "#178a4c", 2);
+    label(svg, right + 14, y(r) + 5, name, {"text-anchor": "start", fill: "#178a4c"});
+    el(svg, "circle", {class: "eq", cx: x(r), cy: y(r), r: 7, fill: "none",
+                       stroke: "#178a4c", "stroke-width": 2});
+  });
+  line(svg, right, top, right, bottom, "#178a4c", 2);
+
+  el(svg, "circle", {cx: 330, cy: 20, r: 5, fill: "#c0392b"});
+  label(svg, 342, 25, "単純な整数比", {"text-anchor": "start"});
+  el(svg, "circle", {cx: 480, cy: 20, r: 7, fill: "none", stroke: "#178a4c", "stroke-width": 2});
+  label(svg, 492, 25, "平均律", {"text-anchor": "start"});
+}
+
+function drawDevGraph() {
+  const svg = $("devGraph"), mid = 450, unit = 15, top = 55, row = 34;
+  const x = c => mid + unit * c, bottom = top + row * INTERVALS.length;
+
+  label(svg, x(-10), 20, "← 平均律が低い");
+  label(svg, x(10), 20, "平均律が高い →");
+  label(svg, 855, 20, "ずれ（Hz）");
+  [-20, -10, 0, 10, 20].forEach(c => {
+    line(svg, x(c), top - 10, x(c), bottom, c ? "#dde3ee" : "#c0392b", c ? 1 : 2);
+    label(svg, x(c), bottom + 22, `${c > 0 ? "+" : ""}${c}`);
+  });
+  label(svg, mid, bottom + 45, "ずれ（セント）");
+
+  [...INTERVALS].reverse().forEach((iv, i) => {
+    const k = Math.round(cents(iv.r) / 100), diff = 100 * k - cents(iv.r);
+    const y = top + row * (i + 0.5);
+    label(svg, 135, y + 5, `${iv.note}（${frac(iv.p, iv.q)}）`, {"text-anchor": "end"});
+    line(svg, mid, y, x(diff), y, "#178a4c", 4);
+    el(svg, "circle", {cx: mid, cy: y, r: 5, fill: "#c0392b"});
+    el(svg, "circle", {class: "eq", cx: x(diff), cy: y, r: 7, fill: "none",
+                       stroke: "#178a4c", "stroke-width": 2});
+    const left = diff < -0.05;
+    label(svg, x(diff) + (left ? -12 : 12), y + 5, signed(diff),
+      {"text-anchor": left ? "end" : "start", fill: "#11653a"});
+    label(svg, 855, y + 5, signed(BASE * (2 ** (k / 12) - iv.r)));
+  });
+}
+
 function showLog() {
   const r = Number($("logIn").value);
   $("logOut").textContent = r > 0
@@ -450,6 +551,8 @@ drawStack();
 fillScale();
 fillEqual();
 drawFifths();
+drawLogGraph();
+drawDevGraph();
 showLog();
 </script>
 </body>

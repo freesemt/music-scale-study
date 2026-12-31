@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平均律のずれから、リーマン予想へ</title>
+<style>
+  body { font-family: "Yu Gothic UI", "Hiragino Sans", Meiryo, sans-serif; line-height: 1.8;
+         max-width: 1000px; margin: 0 auto; padding: 16px; color: #222; background: #fff; }
+  h1 { font-size: 1.7rem; }
+  h2 { font-size: 1.3rem; margin-top: 2.5em; border-bottom: 3px solid #4a7bd0; }
+  button { font: inherit; padding: 2px 12px; margin: 2px; border: 1px solid #889;
+           border-radius: 6px; background: #f3f5fa; cursor: pointer; }
+  button[aria-pressed="true"] { background: #4a7bd0; color: #fff; }
+  svg { width: 100%; height: auto; display: block; font-size: 14px; }
+  .scroll { overflow-x: auto; }
+  .scroll svg { min-width: 720px; }
+  table { border-collapse: collapse; margin: .5em 0; }
+  th, td { border: 1px solid #bbc; padding: 2px 10px; text-align: right; }
+  th { background: #eef1f8; }
+  .ask { background: #fff6d8; border-left: 5px solid #e0a800; padding: 6px 12px; }
+  .fact { background: #eef1f8; border-left: 5px solid #4a7bd0; padding: 6px 12px; }
+  .out { font-size: 1.1rem; font-weight: bold; }
+  .math { text-align: center; font-size: 1.15rem; }
+  input[type=range] { width: 100%; }
+</style>
+</head>
+<body>
+
+<h1>平均律のずれから、リーマン予想へ</h1>
+<p><a href="index.html">「音階はどこから来る？」</a>の続きです。ピアノの調律の小さなずれをたどっていくと、
+数学の有名な未解決問題、<b>リーマン予想</b>の近くまで行けます。</p>
+<p class="fact">道すじ：<b>ずれ → 素数の針の向き → 波の重ね合わせ → ゼータ関数の山と谷 → リーマン予想</b><br>
+1〜3章は中学・高校の数学で追えます。4章から先は「その先にある話」です。</p>
+
+<h2>1. 対数の図：2つの「ド〜高いド」</h2>
+<p>横軸は振動数、縦軸はドからの音程（対数）です。<span style="color:#c0392b">赤い点</span>は単純な整数比の音、
+<span style="color:#178a4c">緑の輪</span>は1オクターブを12等分した<b>平均律</b>の音です。
+どちらも同じ曲線に乗りますが、ぴったりとは重なりません。</p>
+<div class="scroll"><svg id="logGraph" viewBox="0 0 960 560" role="img"
+  aria-label="振動数と音程の対数曲線。整数比の音と平均律の音を示す"></svg></div>
+
+<h2>2. ずれは素数から来る</h2>
+<p>上の赤い点の分数は、どれも <b>2・3・5</b> のかけ算とわり算で作れます。
+対数の目盛りでは、かけ算はたし算になります。だから、<b>分数のずれは、素数のずれの足し引き</b>です。</p>
+<p>12平均律では、2倍はぴったり、3倍は <b id="d3"></b> セント、5倍は <b id="d5"></b> セントずれます
+（＋は平均律が高い。1セントは半音の100分の1）。</p>
+<div class="scroll"><table id="primeTable"></table></div>
+<p class="ask">考えよう：ミ♭（6/5＝2×3÷5）のずれは、3のずれと5のずれから、どう計算できますか？</p>
+<p>ずれをすべて0にはできません。素因数分解は1通りなので、3を何回かけても、2を何回かけた数にはならないからです
+（3<sup>12</sup>＝531441、2<sup>19</sup>＝524288）。<b>素数は、たがいに置きかえられない部品</b>です。</p>
+
+<h2>3. ずれを「針の向き」にする</h2>
+<p>1オクターブをn等分します。素数pに届くまでの段の数は n × log<sub>2</sub> p です。
+この数の<b>はんぱ</b>を、時計の針の角度にします。1段ぶんのはんぱが1回転です。
+<b>針が真上なら、その素数はぴったり</b>。下を向くほど、大きくずれています。</p>
+<p>n ＝ <b id="nOut"></b> 等分
+<span id="nButtons"></span></p>
+<p><input type="range" id="nSlider" min="5" max="60" step="1" value="12" aria-label="何等分するか"></p>
+<div class="scroll"><svg id="dials" viewBox="0 0 960 215" role="img" aria-label="素数ごとのずれを針の向きで表した図"></svg></div>
+<p class="ask">考えよう：2の針はいつも真上です。3と5の針が両方とも上を向くnを探してみましょう。</p>
+
+<h2>4. 素数の波を重ねる</h2>
+<p>針の「上向き」の度合いは cos（角度）で表せます。真上なら ＋1、真下なら −1 です。
+nを連続的に動かすと、素数1つ1つが<b>波</b>になります。
+pの2倍、3倍…の波（p<sup>2</sup>、p<sup>3</sup>…の分）は小さくして足し、大きい素数の波ほど小さくします。</p>
+<p class="math">強め合いの点数 ＝ 素数pと k＝1, 2, 3… について cos(2πk n log<sub>2</sub> p) ÷ (k × √p<sup>k</sup>) を足す</p>
+<p>使う素数の数：<b id="pOut"></b><br>
+<input type="range" id="pSlider" min="1" max="25" step="1" value="1" aria-label="使う素数の数"></p>
+<div class="scroll"><svg id="waves" viewBox="0 0 960 300" role="img" aria-label="素数の波を足し合わせたグラフ"></svg></div>
+<p class="out" id="waveRec"></p>
+<p>素数を途中で打ち切っているので、使う数を変えると記録は入れかわります（12が外れることもあります）。
+次の章では、打ち切らずに、すべての素数をまとめて扱います。</p>
+<p class="ask">考えよう：素数が2だけのときは、どのnも同じです。3、5、7…を足すと、どのnの山が高くなりますか？</p>
+
+<h2>5. すべての素数の合奏：ゼータ関数</h2>
+<p>すべての素数を一度に扱うのが、<b>ゼータ関数</b>です。2通りに書けます。</p>
+<p class="math">ζ(s) ＝ 1 ＋ 1/2<sup>s</sup> ＋ 1/3<sup>s</sup> ＋ 1/4<sup>s</sup> ＋ …
+＝ すべての素数pについての 1/(1 − p<sup>−s</sup>) のかけ算</p>
+<p>左は<b>すべての自然数</b>、右は<b>すべての素数</b>です。右の各項を
+1 ＋ p<sup>−s</sup> ＋ p<sup>−2s</sup> ＋ … と開いてかけ合わせると、素因数分解が1通りなので、
+どの自然数もちょうど1回ずつ現れます。</p>
+<p>s は複素数 σ ＋ it です。このとき n<sup>−s</sup> は、大きさ n<sup>−σ</sup> で、
+t とともに速さ log n で回る矢印になります。素数pの項は、基本の速さ log p と、その2倍、3倍…（<b>倍音</b>）の集まりです。
+σ が1より大きければ、log |ζ| は4章の形（√p<sup>k</sup> を p<sup>kσ</sup> に変えたもの）の和にぴったり等しくなります。</p>
+<p>では、σ を <b>1/2</b> にして、高さ t ＝ 2πn / log 2 での |ζ| をかいてみます。
+この高さでは、n が整数のとき、2の矢印がちょうど元の向きに戻ります。</p>
+<p>範囲：<span id="ranges"></span></p>
+<div class="scroll"><svg id="zeta" viewBox="0 0 960 320" role="img" aria-label="ゼータ関数の大きさのグラフ"></svg></div>
+<p class="out" id="zetaRec"></p>
+<p>記録を更新するnには、<b>5、7、10、12、19、22、31、41、53</b> と、音律の理論でよく登場する分割数が並びます。
+12は、それより小さいどの整数よりも高い山です。</p>
+<p class="fact">注意：σ＝1/2 では、素数のかけ算の式はそのまま成り立ちません。
+「山が高い＝良い音律」は、計算結果に支えられた<b>見方</b>で、証明された定理ではありません。
+この関係は、音律の研究を楽しむ人たちの間で知られています（Xenharmonic Wiki の
+“The Riemann zeta function and tuning” など）。</p>
+
+<h2>6. 谷の底：リーマン予想</h2>
+<p>山のあいだには、ζ が <b>0</b> になる点（<b>ゼロ点</b>）があります。
+上の「範囲」で 10〜14 を選ぶと、赤い点で見えます。</p>
+<p class="fact"><b>リーマン予想</b>（1859年、未解決）：ζ(s) が0になる点は、負の偶数（−2, −4, …）を除くと、
+すべて σ ＝ 1/2 の線の上にある。</p>
+<p>σ を 1/2 からずらして、谷の底が0に届くかを見てみましょう。</p>
+<p>σ ＝ <b id="sOut"></b> <button id="sHalf">1/2 に戻す</button><br>
+<input type="range" id="sSlider" min="0.2" max="1.5" step="0.01" value="0.5" aria-label="σの値"></p>
+<div class="scroll"><svg id="sigma" viewBox="0 0 960 260" role="img" aria-label="σを変えたときのゼータ関数の大きさ"></svg></div>
+<p class="out" id="sigmaOut"></p>
+<p>この図で確かめられるのは、ごく一部の範囲だけです。計算機では t が約3兆の高さまで、
+ゼロ点がすべて線の上にあることが確かめられています。しかし、<b>どこまでも</b>そうなのかは、まだ証明されていません。</p>
+
+<h3>ゼロ点の波から、素数を組み立てる</h3>
+<p>ゼロ点がなぜ大事かというと、<b>素数の現れ方を決めている</b>からです。
+次の黒い階段は、x が素数pや、そのくり返しのかけ算（p<sup>2</sup>、p<sup>3</sup>…）を通るたびに、log p だけ上がります。
+この階段は、なめらかな線から、<b>ゼロ点1つ分ごとの波</b>を引いていくと組み立てられます。</p>
+<p>使うゼロ点の数：<b id="zOut"></b><br>
+<input type="range" id="zSlider" min="0" max="100" step="1" value="0" aria-label="使うゼロ点の数"></p>
+<div class="scroll"><svg id="stairs" viewBox="0 0 960 360" role="img" aria-label="ゼロ点の波から素数の階段を組み立てる図"></svg></div>
+<p>ゼロ点 σ ＋ iγ の波は、大きさが x<sup>σ</sup> に比例し、対数の目盛り log x の上で速さ γ で振動します。
+<b>リーマン予想は「どの波も、同じ √x の割合で大きくなる。特別に目立って大きくなる波はない」</b>という主張です。
+1章の対数の目盛りと、波を重ねて形を作る考え方が、ここでもう一度出てきます。</p>
+
+<h2>7. まとめ：平均律のずれとリーマン予想</h2>
+<table>
+  <tr><th>段階</th><th style="text-align:left">わかること</th></tr>
+  <tr><td>ずれ</td><td style="text-align:left">素数はたがいに置きかえられないので、平均律はすべての比に同時には合わない</td></tr>
+  <tr><td>針の向き</td><td style="text-align:left">ずれは、素数ごとの波の角度になる</td></tr>
+  <tr><td>重ね合わせ</td><td style="text-align:left">多くの素数がそろうnで、山が高くなる</td></tr>
+  <tr><td>ゼータ関数</td><td style="text-align:left">すべての素数の波をまとめて扱う</td></tr>
+  <tr><td>リーマン予想</td><td style="text-align:left">ゼロ点の場所を問う。素数の並び方の乱れの大きさを決める</td></tr>
+</table>
+<p>リーマン予想は、山の高さにも関係します。予想が正しければ、|ζ(1/2 ＋ it)| は、
+t のどんなに小さい累乗（たとえば t<sup>0.001</sup>）と比べても、十分先ではゆっくりしか大きくなれません
+（<b>リンデレーフ予想</b>が正しいことになります）。一方、山の高さに限りがないことはわかっています。
+音階の言葉にすれば、<b>nを増やしていけば、素数がよりよくそろう所はある。ただし、そろい方の伸びはとてもゆっくり</b>、と読めます。</p>
+<p class="fact">言えないこと：リーマン予想から、どのnが良い音律かは分かりません。なぜ12かも分かりません。
+予想が正しくても誤りでも、12平均律のずれの値は変わりません。また、音律の話は、予想の証明にはなりません。</p>
+
+<script>
+"use strict";
+const BASE = 264;
+const RATIOS = [[1, 1, "ド"], [9, 8, "レ"], [6, 5, "ミ♭"], [5, 4, "ミ"], [4, 3, "ファ"],
+                [3, 2, "ソ"], [8, 5, "ラ♭"], [5, 3, "ラ"], [15, 8, "シ"], [2, 1, "高いド"]];
+const PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
+
+const $ = id => document.getElementById(id);
+const signed = x => (x > 0.05 ? "+" : x < -0.05 ? "−" : "±") + Math.abs(x).toFixed(1);
+// difference between n-step equal temperament and the true prime, in steps
+const phase = (n, p) => { const s = n * Math.log2(p); return s - Math.round(s); };
+const centsOff = (n, p) => -phase(n, p) * 1200 / n;
+const tOf = n => 2 * Math.PI * n / Math.LN2;
+
+function el(svg, tag, attrs, text) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+  return e;
+}
+const line = (svg, x1, y1, x2, y2, stroke, width = 1, extra = {}) =>
+  el(svg, "line", {x1, y1, x2, y2, stroke, "stroke-width": width, ...extra});
+const label = (svg, x, y, text, extra = {}) =>
+  el(svg, "text", {x, y, "text-anchor": "middle", ...extra}, text);
+const curve = (svg, points, stroke, width = 1.5) =>
+  el(svg, "path", {d: points.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(""),
+                   fill: "none", stroke, "stroke-width": width});
+function buttons(box, items, action) {
+  items.forEach(([text, value], i) => {
+    const b = document.createElement("button");
+    b.textContent = text;
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => {
+      box.querySelectorAll("button").forEach((o, j) => o.setAttribute("aria-pressed", i === j));
+      action(value);
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ---- zeta function (Euler–Maclaurin summation) ---- */
+const BERNOULLI = [1 / 6, -1 / 30, 1 / 42, -1 / 30, 5 / 66, -691 / 2730, 7 / 6,
+                   -3617 / 510, 43867 / 798, -174611 / 330];
+const LOGS = [0];
+for (let n = 1; n <= 600; n++) LOGS.push(Math.log(n));
+function zeta(sigma, t) {
+  const N = Math.max(30, Math.ceil(Math.abs(t) / 2) + 10);
+  let re = 0, im = 0;
+  for (let n = 1; n < N; n++) {
+    const m = Math.exp(-sigma * LOGS[n]);
+    re += m * Math.cos(t * LOGS[n]);
+    im -= m * Math.sin(t * LOGS[n]);
+  }
+  const m = Math.exp(-sigma * LOGS[N]), a = m * Math.cos(t * LOGS[N]), b = -m * Math.sin(t * LOGS[N]);
+  // N^(1-s)/(s-1) + N^(-s)/2
+  const u = sigma - 1, den = u * u + t * t;
+  re += N * (a * u + b * t) / den + a / 2;
+  im += N * (b * u - a * t) / den + b / 2;
+  // c = s(s+1)…(s+2k-2) N^(-s-2k+1)
+  let cr = (a * sigma - b * t) / N, ci = (a * t + b * sigma) / N, fact = 2;
+  BERNOULLI.forEach((bern, i) => {
+    const k = i + 1;
+    re += bern / fact * cr;
+    im += bern / fact * ci;
+    const p = sigma + 2 * k - 1, q = p + 1;
+    const fr = (p * q - t * t) / (N * N), fi = t * (p + q) / (N * N);
+    [cr, ci] = [cr * fr - ci * fi, cr * fi + ci * fr];
+    fact *= (2 * k + 1) * (2 * k + 2);
+  });
+  return [re, im];
+}
+const absZeta = (sigma, t) => Math.hypot(...zeta(sigma, t));
+
+// Hardy's Z(t): real on the critical line, changes sign at each zero
+function hardyZ(t) {
+  const theta = t / 2 * Math.log(t / (2 * Math.PI * Math.E)) - Math.PI / 8 + 1 / (48 * t) + 7 / (5760 * t ** 3);
+  const [re, im] = zeta(0.5, t);
+  return re * Math.cos(theta) - im * Math.sin(theta);
+}
+function findZeros(from, to) {
+  const found = [];
+  let a = from, fa = hardyZ(a);
+  for (let b = from + 0.1; b < to; b += 0.1) {
+    const fb = hardyZ(b);
+    if (fa * fb < 0) {
+      let lo = a, hi = b, flo = fa;
+      for (let i = 0; i < 30; i++) {
+        const mid = (lo + hi) / 2, fm = hardyZ(mid);
+        if (flo * fm < 0) hi = mid;
+        else { lo = mid; flo = fm; }
+      }
+      found.push((lo + hi) / 2);
+    }
+    a = b;
+    fa = fb;
+  }
+  return found;
+}
+const ZEROS = findZeros(10, tOf(60));
+
+/* ---- 1. logarithm graph ---- */
+function drawLogGraph() {
+  const svg = $("logGraph"), left = 150, right = 830, top = 30, bottom = 490;
+  const x = r => left + (right - left) * (r - 1);
+  const y = r => bottom - (bottom - top) * Math.log2(r);
+  RATIOS.forEach(([p, q, note]) => {
+    line(svg, left, y(p / q), right, y(p / q), "#dde3ee");
+    label(svg, left - 12, y(p / q) + 5, `${note}（${q === 1 ? p : `${p}/${q}`}）`, {"text-anchor": "end"});
+  });
+  line(svg, left, top, left, bottom, "#333", 2);
+  line(svg, left, bottom, right, bottom, "#333", 2);
+  [1, 1.25, 1.5, 1.75, 2].forEach(r => label(svg, x(r), bottom + 24, `${BASE * r}`));
+  label(svg, (left + right) / 2, bottom + 55, "振動数（Hz）");
+  const points = [];
+  for (let i = 0; i <= 200; i++) points.push([x(1 + i / 200), y(1 + i / 200)]);
+  curve(svg, points, "#4a7bd0", 3);
+  RATIOS.forEach(([p, q]) => el(svg, "circle", {cx: x(p / q), cy: y(p / q), r: 5, fill: "#c0392b"}));
+  for (let k = 0; k <= 12; k++) {
+    const r = 2 ** (k / 12);
+    el(svg, "circle", {cx: x(r), cy: y(r), r: 7, fill: "none", stroke: "#178a4c", "stroke-width": 2});
+    line(svg, right, y(r), right + 8, y(r), "#178a4c", 2);
+  }
+  line(svg, right, top, right, bottom, "#178a4c", 2);
+  label(svg, right + 16, (top + bottom) / 2, "12等分", {"text-anchor": "start", fill: "#178a4c"});
+}
+
+/* ---- 2. prime decomposition ---- */
+function fillPrimeTable() {
+  $("d3").textContent = signed(centsOff(12, 3));
+  $("d5").textContent = signed(centsOff(12, 5));
+  const exponent = (n, p) => { let e = 0; while (n % p === 0) { n /= p; e++; } return e; };
+  let html = "<tr><th>音</th><th>分数</th><th>2の回数</th><th>3の回数</th><th>5の回数</th><th>平均律のずれ（セント）</th></tr>";
+  RATIOS.forEach(([p, q, note]) => {
+    const e = [2, 3, 5].map(prime => exponent(p, prime) - exponent(q, prime));
+    const off = e[1] * centsOff(12, 3) + e[2] * centsOff(12, 5);
+    html += `<tr><td>${note}</td><td>${q === 1 ? p : `${p}/${q}`}</td>` +
+      e.map(v => `<td>${v > 0 ? "+" + v : v < 0 ? "−" + -v : 0}</td>`).join("") + `<td>${signed(off)}</td></tr>`;
+  });
+  $("primeTable").innerHTML = html;
+}
+
+/* ---- 3. dials ---- */
+function drawDials() {
+  const n = Number($("nSlider").value), svg = $("dials");
+  $("nOut").textContent = n;
+  svg.replaceChildren();
+  [2, 3, 5, 7, 11, 13].forEach((p, i) => {
+    const cx = 80 + 160 * i, cy = 100, R = 55, angle = 2 * Math.PI * phase(n, p);
+    const colour = Math.cos(angle) >= 0 ? "#178a4c" : "#c0392b";
+    el(svg, "circle", {cx, cy, r: R, fill: "#f7f8fc", stroke: "#889"});
+    line(svg, cx, cy - R, cx, cy - R + 10, "#333", 2);
+    const x = cx + (R - 6) * Math.sin(angle), y = cy - (R - 6) * Math.cos(angle);
+    line(svg, cx, cy, x, y, colour, 4, {"stroke-linecap": "round"});
+    el(svg, "circle", {cx: x, cy: y, r: 6, fill: colour});
+    label(svg, cx, 28, `素数 ${p}`);
+    label(svg, cx, 180, `ずれ ${signed(centsOff(n, p))} セント`);
+    label(svg, cx, 203, `cos ${Math.cos(angle).toFixed(2)}`, {fill: colour});
+  });
+}
+
+/* ---- shared axis for graphs over n ---- */
+function nAxis(svg, from, to, lo, hi, top, bottom) {
+  const x = n => 50 + 890 * (n - from) / (to - from);
+  const y = v => bottom - (bottom - top) * (v - lo) / (hi - lo);
+  const step = to - from > 10 ? 5 : 1;
+  for (let n = Math.ceil(from / step) * step; n <= to; n += step) {
+    line(svg, x(n), top, x(n), bottom, "#dde3ee");
+    label(svg, x(n), bottom + 20, `${n}`);
+  }
+  for (let v = Math.ceil(lo / 2) * 2; v <= hi; v += 2) {
+    line(svg, 50, y(v), 940, y(v), v ? "#eee" : "#333");
+    label(svg, 40, y(v) + 5, `${v}`, {"text-anchor": "end"});
+  }
+  label(svg, 495, bottom + 42, "n（1オクターブを何等分するか）");
+  return {x, y};
+}
+function records(value) {
+  const found = [];
+  let best = -Infinity;
+  for (let n = 5; n <= 60; n++) {
+    const v = value(n);
+    if (v > best + 1e-9) { best = v; found.push(n); }
+  }
+  return found;
+}
+
+/* ---- 4. finite sum of prime waves ---- */
+function score(n, count) {
+  let sum = 0;
+  for (let i = 0; i < count; i++) {
+    const p = PRIMES[i];
+    for (let k = 1, size = p; k <= 6; k++, size *= p) {
+      sum += Math.cos(2 * Math.PI * k * n * Math.log2(p)) / (k * Math.sqrt(size));
+    }
+  }
+  return sum;
+}
+function drawWaves() {
+  const count = Number($("pSlider").value), svg = $("waves");
+  $("pOut").textContent = count === 1 ? "1個（2だけ）" : `${count}個（2〜${PRIMES[count - 1]}）`;
+  svg.replaceChildren();
+  const samples = [];
+  for (let i = 0; i <= 2750; i++) samples.push([5 + i / 50, score(5 + i / 50, count)]);
+  const values = samples.map(s => s[1]);
+  const lo = Math.min(-2, ...values), hi = Math.max(4, ...values) + 0.5;
+  const {x, y} = nAxis(svg, 5, 60, lo, hi, 20, 245);
+  curve(svg, samples.map(([n, v]) => [x(n), y(v)]), "#4a7bd0", 1);
+  for (let n = 5; n <= 60; n++) el(svg, "circle", {cx: x(n), cy: y(score(n, count)), r: 3, fill: "#c0392b"});
+  if (count === 1) {
+    $("waveRec").textContent = "どの整数nでも、点の高さは同じです。";
+    return;
+  }
+  const rec = records(n => score(n, count));
+  rec.forEach(n => label(svg, x(n), y(score(n, count)) - 8, `${n}`, {fill: "#a32d22", "font-weight": "bold"}));
+  $("waveRec").textContent = `整数nで、記録を更新する山：${rec.join("、")}`;
+}
+
+/* ---- 5. |zeta| on the critical line ---- */
+const nOfT = t => t * Math.LN2 / (2 * Math.PI);
+function drawZeta([from, to]) {
+  const svg = $("zeta");
+  svg.replaceChildren();
+  const steps = 2750, samples = [];
+  for (let i = 0; i <= steps; i++) {
+    const n = from + (to - from) * i / steps;
+    samples.push([n, absZeta(0.5, tOf(n))]);
+  }
+  const {x, y} = nAxis(svg, from, to, 0, Math.max(...samples.map(s => s[1])) + 0.8, 20, 265);
+  curve(svg, samples.map(([n, v]) => [x(n), y(v)]), "#234", 1.2);
+  if (to - from <= 10) {
+    ZEROS.map(nOfT).filter(n => n >= from && n <= to).forEach(n =>
+      el(svg, "circle", {cx: x(n), cy: y(0), r: 4, fill: "#c0392b"}));
+  }
+  const rec = records(n => absZeta(0.5, tOf(n)));
+  for (let n = Math.ceil(from); n <= to; n++) {
+    const v = absZeta(0.5, tOf(n));
+    el(svg, "circle", {cx: x(n), cy: y(v), r: 3.5, fill: rec.includes(n) ? "#178a4c" : "#999"});
+    if (rec.includes(n) || to - from <= 10) {
+      label(svg, x(n), y(v) - 9, to - from <= 10 ? `${n}：${v.toFixed(1)}` : `${n}`,
+            {fill: "#11653a", "font-weight": "bold"});
+    }
+  }
+  $("zetaRec").textContent = `n＝5から60の整数で、記録を更新するn：${rec.join("、")}`;
+}
+
+/* ---- 6. moving off the critical line ---- */
+function drawSigma() {
+  const sigma = Number($("sSlider").value), svg = $("sigma"), from = 10, to = 14;
+  $("sOut").textContent = sigma.toFixed(2);
+  svg.replaceChildren();
+  const samples = [];
+  for (let i = 0; i <= 800; i++) {
+    const n = from + (to - from) * i / 800;
+    samples.push([n, absZeta(sigma, tOf(n))]);
+  }
+  const {x, y} = nAxis(svg, from, to, 0, Math.max(7, ...samples.map(s => s[1])) + 0.5, 15, 205);
+  curve(svg, samples.map(([n, v]) => [x(n), y(v)]), "#234", 1.8);
+  const zeros = ZEROS.map(nOfT).filter(n => n >= from && n <= to);
+  zeros.forEach(n => el(svg, "circle", {cx: x(n), cy: y(absZeta(sigma, tOf(n))), r: 4, fill: "#c0392b"}));
+  const lowest = Math.min(...samples.map(s => s[1]), ...zeros.map(n => absZeta(sigma, tOf(n))));
+  $("sigmaOut").textContent = Math.abs(sigma - 0.5) < 0.005
+    ? `σ＝1/2：この範囲で、赤い点の ${zeros.length} か所が 0 に届きます。`
+    : `σ＝${sigma.toFixed(2)}：この範囲では 0 に届きません（いちばん低いところで約 ${lowest.toFixed(3)}）。`;
+}
+
+/* ---- 6b. prime staircase from zeros ---- */
+function psi(x) {
+  let sum = 0;
+  PRIMES.forEach(p => { for (let v = p; v <= x; v *= p) sum += Math.log(p); });
+  return sum;
+}
+function psiFromZeros(x, count) {
+  const lx = Math.log(x);
+  let sum = x - Math.log(2 * Math.PI) - Math.log(1 - 1 / (x * x)) / 2;
+  for (let i = 0; i < count; i++) {
+    const g = ZEROS[i];
+    // x^rho / rho for rho = 1/2 ± i g, added as a conjugate pair
+    sum -= 2 * Math.sqrt(x) * (0.5 * Math.cos(g * lx) + g * Math.sin(g * lx)) / (0.25 + g * g);
+  }
+  return sum;
+}
+function drawStairs() {
+  const count = Number($("zSlider").value), svg = $("stairs");
+  $("zOut").textContent = count;
+  svg.replaceChildren();
+  const x = v => 50 + 890 * (v - 2) / 48, y = v => 320 - 300 * v / 55;
+  for (let v = 0; v <= 50; v += 10) {
+    line(svg, 50, y(v), 940, y(v), v ? "#eee" : "#333");
+    label(svg, 40, y(v) + 5, `${v}`, {"text-anchor": "end"});
+  }
+  PRIMES.filter(p => p <= 50).forEach(p => {
+    line(svg, x(p), 20, x(p), 320, "#dde3ee");
+    label(svg, x(p), 340, `${p}`);
+  });
+  let height = 0;
+  const stairs = [[x(2), y(0)]];
+  for (let v = 2; v <= 50; v++) {
+    const next = psi(v);
+    if (next !== height) {
+      stairs.push([x(v), y(height)], [x(v), y(next)]);
+      height = next;
+    }
+  }
+  stairs.push([x(50), y(height)]);
+  curve(svg, stairs, "#222", 2);
+  const points = [];
+  for (let i = 0; i <= 960; i++) {
+    const v = 2 + 48 * i / 960;
+    points.push([x(v), y(psiFromZeros(v, count))]);
+  }
+  curve(svg, points, "#c0392b", 1.5);
+  label(svg, 60, 30, "黒：素数の階段　赤：ゼロ点の波から組み立てた線", {"text-anchor": "start"});
+}
+
+/* ---- wiring ---- */
+$("nSlider").oninput = drawDials;
+buttons($("nButtons"), [12, 19, 31, 53].map(n => [`${n}`, n]), n => { $("nSlider").value = n; drawDials(); });
+$("nSlider").addEventListener("input", () =>
+  $("nButtons").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.textContent === $("nSlider").value)));
+$("nButtons").querySelector("button").setAttribute("aria-pressed", "true");
+$("pSlider").oninput = drawWaves;
+buttons($("ranges"), [["5〜60", [5, 60]], ["10〜14（12の近く）", [10, 14]], ["29〜33", [29, 33]], ["51〜55", [51, 55]]], drawZeta);
+$("ranges").querySelector("button").setAttribute("aria-pressed", "true");
+$("sSlider").oninput = drawSigma;
+$("sHalf").onclick = () => { $("sSlider").value = 0.5; drawSigma(); };
+$("zSlider").oninput = drawStairs;
+
+drawLogGraph();
+fillPrimeTable();
+drawDials();
+drawWaves();
+drawZeta([5, 60]);
+drawSigma();
+drawStairs();
+</script>
+</body>
+</html>

@@ -10,11 +10,10 @@
 
 ## Working Conventions
 
-- このリポジトリは非公開。内容を公開するときは、事前にユーザーに確認する。
-- 教材の本体は [`index.html`](../index.html) の1ファイル。インストールもネット接続もなしで開けるようにする。
+- このリポジトリは公開で、`main` の内容は GitHub Pages（https://freesemt.github.io/music-scale-study/）に出る。push の前にユーザーに確認し、非公開の情報は書かない。
+- 教材の本体は [`index.html`](../index.html)、発展の読み物は [`zeta.html`](../zeta.html)。どちらも1ファイルで、インストールもネット接続もなしで開けるようにする。
 - 中学生は対数を知らないので、先に「倍の目盛り」を体験させ、「対数」という名前は最後に出す。
 - 「よく響く」は協和（倍音が重なること）を指し、物理の共鳴とは分ける。
-- 動画を作るときは、`humanomics-youtube`（非公開、`../humanomics-youtube`）の仕組みを参考にする。そこから台本やコードを扱う前に、そのリポジトリの決まりを読む。
 - 動画の公開、費用のかかる AI サービスの利用は、事前にユーザーに確認する。
 - 動画・音声ファイルと API キーはコミットしない。
 - 標準: https://github.com/freesemt/ai-context-standard
