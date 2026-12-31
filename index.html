@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音階はどこから来る？ ― 比と音程の地図</title>
+<style>
+  body { font-family: "Yu Gothic UI", "Hiragino Sans", Meiryo, sans-serif; line-height: 1.8;
+         max-width: 1000px; margin: 0 auto; padding: 16px; color: #222; background: #fff; }
+  h1 { font-size: 1.7rem; }
+  h2 { font-size: 1.3rem; margin-top: 2.5em; border-bottom: 3px solid #4a7bd0; }
+  button, select { font: inherit; padding: 2px 12px; margin: 2px; border: 1px solid #889;
+                   border-radius: 6px; background: #f3f5fa; cursor: pointer; }
+  button[aria-pressed="true"] { background: #4a7bd0; color: #fff; }
+  svg { width: 100%; height: auto; display: block; font-size: 14px; }
+  .scroll { overflow-x: auto; }
+  .scroll svg { min-width: 720px; }
+  table { border-collapse: collapse; margin: .5em 0; }
+  th, td { border: 1px solid #bbc; padding: 2px 10px; text-align: right; }
+  th { background: #eef1f8; }
+  .ask { background: #fff6d8; border-left: 5px solid #e0a800; padding: 6px 12px; }
+  .out { font-size: 1.1rem; font-weight: bold; }
+  .hit { cursor: pointer; }
+  .hit:hover line { stroke-width: 7; }
+  input[type=range] { width: 100%; }
+  details { margin: .5em 0; }
+</style>
+</head>
+<body>
+
+<h1>音階はどこから来る？ ― 比と音程の地図</h1>
+<p>音の高さは、1秒間にふるえる回数（<b>振動数</b>、単位は Hz＝ヘルツ）で決まります。
+この教材では「ド」を <b>264 Hz</b> にします。音が出るので、音量に気をつけてください。</p>
+
+<h2>1. 聞きくらべ：どれがきれいに重なる？</h2>
+<p>低いドと、その何倍かの振動数の音を重ねます。ボタンを押すか、スライダーを動かしてください。</p>
+<div id="presets"></div>
+<p><input type="range" id="slider" min="0" max="1200" step="1" value="702" aria-label="2つめの音の高さ"></p>
+<p class="out" id="ratioOut"></p>
+<button id="playPair">▶ 2つの音を聞く</button>
+
+<h3>波の形</h3>
+<p>2つの音を足した波です。色のついた区切りは、同じ形がくり返す1回分です。</p>
+<div class="scroll"><svg id="wave" viewBox="0 0 960 170" role="img" aria-label="2つの音を足した波形"></svg></div>
+<p id="waveNote"></p>
+
+<h3>かくれた音（倍音）の重なり</h3>
+<p>楽器の音には、もとの振動数の 2倍、3倍、4倍…の音（<b>倍音</b>）がまじっています。
+<span style="color:#d22">赤</span>は2つの音の倍音がぴったり重なるところ、
+<span style="color:#e08000">オレンジ</span>は少しだけずれて「うなり」（ワンワンというゆれ）が出るところです。</p>
+<div class="scroll"><svg id="harm" viewBox="0 0 960 180" role="img" aria-label="倍音の重なり"></svg></div>
+<p class="ask">考えよう：倍音がたくさん重なるのは、どんな分数のときですか？</p>
+
+<h2>2. 比と音程の地図</h2>
+<p>まず「ド」が1倍、2倍、4倍、8倍の音を聞いてみましょう。
+<button id="playOct">▶ 1倍→2倍→4倍→8倍</button></p>
+<p class="ask">考えよう：音は「同じだけずつ」高くなったように聞こえます。
+では、下の<b>普通の目盛り</b>では、間かくは同じでしょうか？</p>
+<p>
+  目盛り：<button id="axLin" aria-pressed="true">普通の目盛り（たし算）</button>
+  <button id="axLog" aria-pressed="false">倍の目盛り（かけ算）</button><br>
+  範囲：<button id="rg1" aria-pressed="false">1オクターブ（1〜2倍）</button>
+  <button id="rg3" aria-pressed="true">3オクターブ（1〜8倍）</button><br>
+  <label><input type="checkbox" id="showEq"> 12平均律（ピアノの調律）の位置を重ねる</label>
+</p>
+<div class="scroll"><svg id="map" viewBox="0 0 960 330" role="img" aria-label="比と音程の地図"></svg></div>
+<p><b>倍の目盛り</b>は「同じ倍率なら、同じ長さ」になるものさしです。
+線が高いほど単純な比（分子×分母が小さい）です。高さは目安で、測った値ではありません。
+線をクリックすると、ドと一緒に鳴ります。</p>
+
+<h2>3. 音程を「足す」と、比は「かける」</h2>
+<p>倍の目盛りの上で、2つの音程の長さをつなげてみます。</p>
+<p>はじめに <select id="stA" aria-label="1つめの音程"></select>
+上がって、そこから <select id="stB" aria-label="2つめの音程"></select> 上がる
+<button id="stPlay">▶ 聞く</button></p>
+<div class="scroll"><svg id="stack" viewBox="0 0 960 170" role="img" aria-label="音程の足し算"></svg></div>
+<p class="out" id="stOut"></p>
+<p class="ask">考えよう：「長3度」と「短3度」をつなげると何になる？ 長さはたし算、では比の数字はどんな計算？</p>
+
+<h2>4. 音階ができる</h2>
+<p>単純な比の音を1オクターブの中から選ぶと、ドレミファソラシドができます。
+<button id="playScale">▶ 音階を聞く</button></p>
+<div class="scroll"><table id="scale"></table></div>
+<p class="ask">考えよう：「となりとの比」は全部同じですか？ 何種類ありますか？</p>
+
+<h3>5度を12回積むと、もとのドに戻る？</h3>
+<p>いちばん単純な新しい音は「3倍」です。ドから 3/2倍（完全5度）ずつ上がり、
+2倍をこえたら 1/2倍して（1オクターブ下げて）同じ範囲に戻します。</p>
+<button id="fifthStep">5度を1つ積む</button> <button id="fifthReset">最初から</button>
+<div class="scroll"><svg id="fifth" viewBox="0 0 960 130" role="img" aria-label="5度を積み重ねた音の位置"></svg></div>
+<p class="out" id="fifthOut"></p>
+
+<h3>ずれを分け合う：12平均律</h3>
+<p>5度を12回積むと、ドのすぐ近くに来ますが、ぴったりにはなりません。
+そこで今のピアノは、1オクターブを<b>倍の目盛りで12等分</b>します。
+となりの音との比はいつも同じで、<b>12回かけると2になる数</b>（約 1.05946）です。</p>
+<div class="scroll"><table id="equal"></table></div>
+<p>「ずれ」の単位の<b>セント</b>は、平均律の半音を100とした長さです。</p>
+
+<h2>5. 先へ：このものさしの名前は「対数」</h2>
+<p>「倍の目盛り」は、<b>何倍か</b>を<b>どれだけ進むか</b>に変えるものさしです。
+2倍を「1」進むと決めると、次の表になります。</p>
+<div class="scroll"><table>
+  <tr><th>何倍</th><td>1/2</td><td>1</td><td>2</td><td>4</td><td>8</td><td>16</td></tr>
+  <tr><th>進む長さ</th><td>−1</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+</table></div>
+<p>この「進む長さ」を、数学では <b>2を底とする対数</b>といい、log<sub>2</sub> と書きます。
+たとえば log<sub>2</sub> 8 ＝ 3 です。3章でやったように、
+<b>かけ算がたし算になる</b>のが対数のいちばん大事な性質です。</p>
+<p class="out">log<sub>2</sub>(a × b) ＝ log<sub>2</sub> a ＋ log<sub>2</sub> b</p>
+<p>では、3倍は何歩でしょう？ 2倍（1歩）と4倍（2歩）の間なので、1と2の間のはんぱな数になります。
+<label>好きな倍率を入れてみよう：
+<input type="number" id="logIn" value="3" min="0.001" step="any" style="width:7em;font:inherit"></label></p>
+<p class="out" id="logOut"></p>
+
+<script>
+"use strict";
+const BASE = 264;
+const INTERVALS = [
+  [1, 1, "ド", "同じ音"], [9, 8, "レ", "長2度"], [6, 5, "ミ♭", "短3度"], [5, 4, "ミ", "長3度"],
+  [4, 3, "ファ", "完全4度"], [3, 2, "ソ", "完全5度"], [8, 5, "ラ♭", "短6度"], [5, 3, "ラ", "長6度"],
+  [15, 8, "シ", "長7度"], [2, 1, "高いド", "オクターブ"]
+].map(([p, q, note, name]) => ({p, q, r: p / q, note, name}));
+
+const $ = id => document.getElementById(id);
+const cents = r => 1200 * Math.log2(r);
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const frac = (p, q) => q === 1 ? `${p}` : `${p}/${q}`;
+const signed = x => (x > 0.05 ? "+" : x < -0.05 ? "−" : "±") + Math.abs(x).toFixed(1);
+const findInterval = r => INTERVALS.find(i => Math.abs(i.r - r) < 1e-9);
+
+function el(svg, tag, attrs, text) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+  return e;
+}
+const line = (svg, x1, y1, x2, y2, stroke, width = 1, extra = {}) =>
+  el(svg, "line", {x1, y1, x2, y2, stroke, "stroke-width": width, ...extra});
+const label = (svg, x, y, text, extra = {}) =>
+  el(svg, "text", {x, y, "text-anchor": "middle", ...extra}, text);
+
+/* ---- sound ---- */
+let ctx, wave, playing = [];
+function stopAll() {
+  playing.forEach(o => { try { o.stop(); } catch (e) { /* already stopped */ } });
+  playing = [];
+}
+function note(freq, start, dur, vol = 0.18) {
+  const osc = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime + start + 0.03;
+  osc.setPeriodicWave(wave);
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(vol, t + 0.02);
+  gain.gain.setValueAtTime(vol, t + dur * 0.7);
+  gain.gain.linearRampToValueAtTime(0, t + dur);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur + 0.02);
+  playing.push(osc);
+}
+function startSound() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const amps = new Float32Array([0, 1, 0.5, 0.33, 0.25, 0.2, 0.17]);
+    wave = ctx.createPeriodicWave(new Float32Array(amps.length), amps);
+  }
+  ctx.resume();
+  stopAll();
+}
+function playWithBase(r) {
+  startSound();
+  note(BASE, 0, 0.7);
+  note(BASE * r, 0.7, 0.7);
+  note(BASE, 1.5, 1.8);
+  note(BASE * r, 1.5, 1.8);
+}
+function playSequence(ratios, gap = 0.5) {
+  startSound();
+  ratios.forEach((r, i) => note(BASE * r, i * gap, gap * 1.1));
+}
+
+/* ---- 1. pair of tones ---- */
+let pair = 3 / 2;
+function setPair(r) {
+  pair = r;
+  $("slider").value = Math.round(cents(r));
+  const iv = findInterval(r);
+  $("ratioOut").textContent = `ド ${BASE} Hz ＋ ${(BASE * r).toFixed(1)} Hz（${
+    iv ? `${frac(iv.p, iv.q)}倍：${iv.note}、${iv.name}` : `約 ${r.toFixed(3)}倍`}）`;
+  document.querySelectorAll("#presets button").forEach(b =>
+    b.setAttribute("aria-pressed", Math.abs(b.dataset.r - r) < 1e-9));
+  drawWave();
+  drawHarmonics();
+}
+
+function drawWave() {
+  const svg = $("wave"), periods = 8, W = 960, mid = 85;
+  svg.replaceChildren();
+  const iv = findInterval(pair);
+  if (iv) {
+    // p/q in lowest terms repeats every q periods of the lower tone
+    for (let k = 0; k * iv.q < periods; k++) {
+      const w = W * iv.q / periods;
+      el(svg, "rect", {x: k * w, y: 5, width: Math.min(w, W - k * w), height: 160,
+                       fill: k % 2 ? "#fdf0c8" : "#e3ecfb"});
+    }
+  }
+  line(svg, 0, mid, W, mid, "#999");
+  let d = "";
+  for (let i = 0; i <= 1600; i++) {
+    const t = periods * i / 1600;
+    const y = Math.sin(2 * Math.PI * t) + Math.sin(2 * Math.PI * pair * t);
+    d += `${i ? "L" : "M"}${(W * i / 1600).toFixed(1)},${(mid - 38 * y).toFixed(1)}`;
+  }
+  el(svg, "path", {d, fill: "none", stroke: "#234", "stroke-width": 1.8});
+  $("waveNote").textContent = iv
+    ? `低い音が ${iv.q} 回ふるえるごとに、高い音はちょうど ${iv.p} 回ふるえて、同じ形に戻ります。`
+    : "単純な分数ではないので、この範囲ではきれいにくり返しません。";
+}
+
+function drawHarmonics() {
+  const svg = $("harm"), top = BASE * 12.3, x = f => 90 + 850 * f / top;
+  svg.replaceChildren();
+  const low = [], high = [];
+  for (let n = 1; BASE * n <= top; n++) low.push({n, f: BASE * n});
+  for (let n = 1; BASE * pair * n <= top; n++) high.push({n, f: BASE * pair * n});
+  low.forEach(a => high.forEach(b => {
+    const diff = Math.abs(a.f - b.f);
+    if (diff >= 15) return;
+    const colour = diff < 0.5 ? "#d22" : "#e08000";
+    el(svg, "rect", {x: x(a.f) - 9, y: 20, width: 18, height: 130, fill: colour, opacity: 0.22});
+    label(svg, x(a.f), 14, diff < 0.5 ? "重なる" : `うなり ${diff.toFixed(1)}`, {fill: colour});
+  }));
+  [[low, 75, "#345fb0", "ド"], [high, 145, "#2a8a50", "2つめ"]].forEach(([list, y, colour, name]) => {
+    line(svg, 80, y, 950, y, "#999");
+    label(svg, 40, y - 10, name, {fill: colour});
+    list.forEach(h => {
+      line(svg, x(h.f), y, x(h.f), y - 45 + h.n * 2, colour, 4);
+      label(svg, x(h.f), y + 18, `×${h.n}`, {fill: colour});
+    });
+  });
+}
+
+/* ---- 2. map ---- */
+let logMix = 0, logTarget = 0, maxRatio = 8, frame = 0;
+function mapX(r) {
+  const lin = (r - 1) / (maxRatio - 1), log = Math.log(r) / Math.log(maxRatio);
+  return 40 + 880 * (lin + (log - lin) * logMix);
+}
+function drawMap() {
+  const svg = $("map"), base = 270;
+  svg.replaceChildren();
+  line(svg, 40, base, 920, base, "#333", 2);
+  if ($("showEq").checked) {
+    const steps = maxRatio === 2 ? 12 : 36;
+    for (let k = 0; k <= steps; k++) {
+      const x = mapX(2 ** (k / 12));
+      line(svg, x, 40, x, base, "#999", 1, {"stroke-dasharray": "3 4"});
+    }
+  }
+  const items = maxRatio === 2 ? INTERVALS : [];
+  if (maxRatio === 8) {
+    [[1, 1, "ド"], [5, 4, "ミ"], [3, 2, "ソ"]].forEach(([p, q, name]) => {
+      for (let k = 0; k < 3; k++) {
+        const num = p * 2 ** k, g = gcd(num, q);
+        items.push({p: num / g, q: q / g, r: num / q, note: name + "′".repeat(k)});
+      }
+    });
+    items.push({p: 8, q: 1, r: 8, note: "ド′′′"});
+  }
+  items.forEach(it => {
+    // height guide: smaller numerator x denominator (within one octave) gives a taller line
+    let p = it.p, q = it.q;
+    while (p / q > 2) { const g = gcd(p, 2 * q); [p, q] = [p / g, 2 * q / g]; }
+    const isDo = it.note.includes("ド");
+    const h = isDo ? 210 : 210 / (1 + 0.35 * Math.log2(p * q));
+    const x = mapX(it.r), colour = isDo ? "#c0392b" : "#345fb0";
+    const g = el(svg, "g", {class: "hit", tabindex: 0, role: "button",
+                            "aria-label": `${it.note} ${frac(it.p, it.q)}倍を聞く`});
+    el(g, "rect", {x: x - 12, y: base - h - 40, width: 24, height: h + 40, fill: "transparent"});
+    line(g, x, base, x, base - h, colour, 4);
+    label(g, x, base - h - 24, it.note, {fill: colour, "font-weight": "bold"});
+    label(g, x, base - h - 8, frac(it.p, it.q), {fill: colour});
+    g.addEventListener("click", () => playWithBase(it.r));
+    g.addEventListener("keydown", e => { if (e.key === "Enter") playWithBase(it.r); });
+  });
+  if (maxRatio === 2) {
+    [1, 1.25, 1.5, 1.75, 2].forEach(v => {
+      line(svg, mapX(v), base, mapX(v), base + 7, "#333");
+      label(svg, mapX(v), base + 24, `${v}倍`);
+    });
+  } else {
+    for (let v = 1; v <= 8; v++) {
+      line(svg, mapX(v), base, mapX(v), base + 7, "#333");
+      label(svg, mapX(v), base + 24, `${v}倍`);
+    }
+  }
+  label(svg, 480, 320, logTarget ? "倍の目盛り：2倍ごとに同じ長さ" : "普通の目盛り：1ふえるごとに同じ長さ");
+}
+function animateMap() {
+  cancelAnimationFrame(frame);
+  const from = logMix, start = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - start) / 900);
+    logMix = from + (logTarget - from) * t * t * (3 - 2 * t);
+    drawMap();
+    if (t < 1) frame = requestAnimationFrame(step);
+  };
+  frame = requestAnimationFrame(step);
+}
+function setAxis(toLog) {
+  logTarget = toLog ? 1 : 0;
+  $("axLin").setAttribute("aria-pressed", !toLog);
+  $("axLog").setAttribute("aria-pressed", toLog);
+  animateMap();
+}
+function setRange(max) {
+  maxRatio = max;
+  $("rg1").setAttribute("aria-pressed", max === 2);
+  $("rg3").setAttribute("aria-pressed", max === 8);
+  drawMap();
+}
+
+/* ---- 3. stacking ---- */
+function drawStack() {
+  const a = INTERVALS[$("stA").value], b = INTERVALS[$("stB").value];
+  const num = a.p * b.p, den = a.q * b.q, g = gcd(num, den), p = num / g, q = den / g;
+  const svg = $("stack"), x = r => 40 + 880 * Math.log2(r) / 2;
+  svg.replaceChildren();
+  line(svg, 40, 120, 920, 120, "#333", 2);
+  [[1, "ド（1倍）"], [2, "高いド（2倍）"], [4, "もっと高いド（4倍）"]].forEach(([r, t]) => {
+    line(svg, x(r), 25, x(r), 128, "#c0392b", 2);
+    label(svg, x(r), 148, t);
+  });
+  [[1, a.r, a, "#345fb0", 45], [a.r, a.r * b.r, b, "#2a8a50", 80]].forEach(([from, to, iv, colour, y]) => {
+    el(svg, "rect", {x: x(from), y, width: x(to) - x(from), height: 30, fill: colour, rx: 4});
+    if (iv.r > 1) label(svg, (x(from) + x(to)) / 2, y + 20, `${iv.name} ×${frac(iv.p, iv.q)}`, {fill: "#fff"});
+  });
+  let r = p / q, higher = "";
+  if (r > 2) { r /= 2; higher = "1オクターブ上の "; }
+  const match = findInterval(r);
+  $("stOut").textContent = `${frac(a.p, a.q)} × ${frac(b.p, b.q)} ＝ ${frac(p, q)}倍` +
+    (match ? `（${higher}${match.note}、${match.name}）` : "");
+}
+
+/* ---- 4. scale, fifths, equal temperament ---- */
+const SCALE = [[1, "ド"], [9 / 8, "レ"], [5 / 4, "ミ"], [4 / 3, "ファ"], [3 / 2, "ソ"],
+               [5 / 3, "ラ"], [15 / 8, "シ"], [2, "ド"]];
+function fillScale() {
+  const fractions = ["1", "9/8", "5/4", "4/3", "3/2", "5/3", "15/8", "2"];
+  const steps = ["—", "9/8", "10/9", "16/15", "9/8", "10/9", "9/8", "16/15"];
+  const row = (head, cells) => `<tr><th>${head}</th>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`;
+  $("scale").innerHTML = row("音", SCALE.map(s => s[1])) + row("ドの何倍", fractions) +
+    row("振動数（Hz）", SCALE.map(s => Math.round(BASE * s[0]))) + row("となり（左）との比", steps);
+}
+function fillEqual() {
+  const names = ["ド", "ド♯", "レ", "ミ♭", "ミ", "ファ", "ファ♯", "ソ", "ラ♭", "ラ", "シ♭", "シ", "ド"];
+  let html = "<tr><th>音</th><th>平均律の倍率</th><th>単純な比</th><th>平均律のずれ（セント、＋は高い）</th><th>聞きくらべ</th></tr>";
+  names.forEach((name, k) => {
+    const r = 2 ** (k / 12), iv = INTERVALS.find(i => Math.abs(cents(i.r) - 100 * k) < 50);
+    html += `<tr><td>${name}</td><td>${r.toFixed(4)}</td><td>${iv ? frac(iv.p, iv.q) : "—"}</td>` +
+      `<td>${iv ? signed(100 * k - cents(iv.r)) : "—"}</td><td>` +
+      `<button data-play="${r}">平均律</button>` +
+      (iv ? `<button data-play="${iv.r}">単純な比</button>` : "") + "</td></tr>";
+  });
+  $("equal").innerHTML = html;
+  $("equal").addEventListener("click", e => {
+    if (e.target.dataset.play) playWithBase(Number(e.target.dataset.play));
+  });
+}
+
+const FIFTH_NAMES = ["ド", "ソ", "レ", "ラ", "ミ", "シ", "ファ♯", "ド♯", "ソ♯", "レ♯", "ラ♯", "ミ♯", "シ♯"];
+let fifths = 0;
+function fifthRatio(n) {
+  let r = 1.5 ** n;
+  while (r >= 2) r /= 2;
+  return r;
+}
+function drawFifths() {
+  const svg = $("fifth"), x = r => 40 + 880 * Math.log2(r);
+  svg.replaceChildren();
+  line(svg, 40, 80, 920, 80, "#333", 2);
+  [1, 2].forEach(r => label(svg, x(r), 120, `${r}倍`));
+  for (let n = 0; n <= fifths; n++) {
+    const r = fifthRatio(n), now = n === fifths;
+    el(svg, "circle", {cx: x(r), cy: 80, r: now ? 9 : 5, fill: now ? "#c0392b" : "#345fb0"});
+    label(svg, x(r), n === 12 ? 100 : now ? 45 : 63, FIFTH_NAMES[n],
+          {fill: now ? "#c0392b" : "#222"});
+  }
+  $("fifthOut").textContent = fifths === 12
+    ? `12回目：3/2を12回かけて、1/2を7回 ＝ ${fifthRatio(12).toFixed(4)}倍。ドより約 ${cents(fifthRatio(12)).toFixed(1)} セント高い！（ピタゴラスのコンマ）`
+    : `${fifths}回目：${FIFTH_NAMES[fifths]}（約 ${fifthRatio(fifths).toFixed(4)}倍）`;
+  $("fifthStep").disabled = fifths === 12;
+}
+
+/* ---- 5. logarithm ---- */
+function showLog() {
+  const r = Number($("logIn").value);
+  $("logOut").textContent = r > 0
+    ? `${r}倍 → log₂ ${r} ≒ ${Math.log2(r).toFixed(4)} 歩（オクターブ）`
+    : "0より大きい数を入れてください。";
+}
+
+/* ---- wiring ---- */
+[0, 9, 5, 4, 3, 2].forEach(i => {
+  const iv = INTERVALS[i], b = document.createElement("button");
+  b.textContent = `${frac(iv.p, iv.q)}倍`;
+  b.dataset.r = iv.r;
+  b.onclick = () => { setPair(iv.r); playWithBase(iv.r); };
+  $("presets").appendChild(b);
+});
+const odd = document.createElement("button");
+odd.textContent = "1.41倍（はんぱな比）";
+odd.dataset.r = 1.41;
+odd.onclick = () => { setPair(1.41); playWithBase(1.41); };
+$("presets").appendChild(odd);
+
+$("slider").oninput = e => {
+  const c = Number(e.target.value);
+  const exact = INTERVALS.find(i => Math.abs(cents(i.r) - c) < 0.5);
+  setPair(exact ? exact.r : 2 ** (c / 1200));
+};
+$("playPair").onclick = () => playWithBase(pair);
+$("playOct").onclick = () => playSequence([1, 2, 4, 8], 0.7);
+$("axLin").onclick = () => setAxis(false);
+$("axLog").onclick = () => setAxis(true);
+$("rg1").onclick = () => setRange(2);
+$("rg3").onclick = () => setRange(8);
+$("showEq").onchange = drawMap;
+["stA", "stB"].forEach((id, k) => {
+  INTERVALS.slice(1).forEach((iv, i) =>
+    $(id).add(new Option(`${iv.name}（${frac(iv.p, iv.q)}倍）`, i + 1)));
+  $(id).value = k ? 4 : 5;
+  $(id).onchange = drawStack;
+});
+$("stPlay").onclick = () => {
+  const a = INTERVALS[$("stA").value].r, b = INTERVALS[$("stB").value].r;
+  playSequence([1, a, a * b], 0.7);
+};
+$("playScale").onclick = () => playSequence(SCALE.map(s => s[0]));
+$("fifthStep").onclick = () => { fifths++; drawFifths(); playSequence([fifthRatio(fifths)], 0.6); };
+$("fifthReset").onclick = () => { fifths = 0; drawFifths(); };
+$("logIn").oninput = showLog;
+
+setPair(3 / 2);
+drawMap();
+drawStack();
+fillScale();
+fillEqual();
+drawFifths();
+showLog();
+</script>
+</body>
+</html>

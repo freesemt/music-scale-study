@@ -1,0 +1,9 @@
+# Rendered videos and audio (keep them out of git)
+renders/
+*.mp4
+*.wav
+
+__pycache__/
+
+# Written locally by the VS Code version recorder
+.github/vscode-version.txt
